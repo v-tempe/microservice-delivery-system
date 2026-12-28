@@ -1,0 +1,53 @@
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: jdbc:postgresql://order-db:5432/order_db
+    driver-class-name: org.postgresql.Driver
+    username: order
+    password: order
+  jpa:
+    hibernate:
+      ddl-auto: update
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: guest
+    password: guest
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,circuitbreakers,retries
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      supplier:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 6
+        minimum-number-of-calls: 6
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+  retry:
+    instances:
+      supplier:
+        max-attempts: 3          # 1 начальный вызов + 2 повтора
+        wait-duration: 500ms
+        retry-exceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - org.springframework.web.client.ResourceAccessException
+        ignore-exceptions:
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+  timelimiter:
+    instances:
+      supplier:
+        timeout-duration: 2s
+
+
+resilience4j.circuitbreaker.circuitBreakerAspectOrder: 1
+resilience4j.retry.retryAspectOrder: 2
