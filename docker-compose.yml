@@ -19,8 +19,19 @@ services:
       POSTGRES_DB: order_db
       POSTGRES_USER: order
       POSTGRES_PASSWORD: order
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U order -d order_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     volumes:
       - order-data:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
 
   supplier-service:
     environment:
@@ -28,13 +39,20 @@ services:
     build: ./supplier
     depends_on:
       - supplier-db
+    ports:
+      - "8081:8081"
 
   order-service:
     environment:
       SPRING_PROFILES_ACTIVE: docker
     build: ./order
     depends_on:
-      - order-db
+      order-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+    ports:
+      - "8082:8082"
 
 
 volumes:
