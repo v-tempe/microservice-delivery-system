@@ -1,0 +1,25 @@
+services:
+  supplier-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: supplier_db
+      POSTGRES_USER: supplier
+      POSTGRES_PASSWORD: supplier
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supplier -d supplier_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - supplier-data:/var/lib/postgresql/data
+
+  supplier-service:
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    build: ./supplier
+    depends_on:
+      - supplier-db
+
+
+volumes:
+  supplier-data:
