@@ -20,6 +20,7 @@ repositories {
 }
 
 dependencies {
+	implementation("io.projectreactor:reactor-core")
 	implementation("io.github.resilience4j:resilience4j-spring-boot4:2.4.0")
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	implementation("org.springframework.boot:spring-boot-starter-aspectj")
