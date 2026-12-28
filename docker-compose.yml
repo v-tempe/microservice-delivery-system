@@ -27,6 +27,15 @@ services:
     volumes:
       - order-data:/var/lib/postgresql/data
 
+  delivery-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: delivery_db
+      POSTGRES_USER: delivery
+      POSTGRES_PASSWORD: delivery
+    volumes:
+      - delivery-data:/var/lib/postgresql/data
+
   rabbitmq:
     image: rabbitmq:4-management
     ports:
@@ -54,7 +63,20 @@ services:
     ports:
       - "8082:8082"
 
+  delivery-service:
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    build: ./delivery
+    depends_on:
+      delivery-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+    ports:
+      - "8083:8083"
+
 
 volumes:
   supplier-data:
   order-data:
+  delivery-data:
