@@ -80,6 +80,17 @@ services:
     ports:
       - "8083:8083"
 
+  api-gateway:
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    build: ./gateway
+    depends_on:
+      - supplier-service
+      - order-service
+      - delivery-service
+    ports:
+      - "8080:8080"
+
 
 volumes:
   supplier-data:
