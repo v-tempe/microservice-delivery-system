@@ -48,6 +48,10 @@ resilience4j:
       supplier:
         timeout-duration: 2s
 
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%X{requestId}] %-5level %logger{36} - %msg%n"
+
 
 resilience4j.circuitbreaker.circuitBreakerAspectOrder: 1
 resilience4j.retry.retryAspectOrder: 2

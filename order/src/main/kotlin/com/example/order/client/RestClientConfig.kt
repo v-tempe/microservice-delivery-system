@@ -1,10 +1,10 @@
 package com.example.order.client
 
+import org.slf4j.MDC
+import org.slf4j.LoggerFactory
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.web.client.RestClient
-import java.time.Duration
 
 
 @Configuration
@@ -13,9 +13,9 @@ class RestClientConfig {
     fun supplierRestClient(builder: RestClient.Builder): RestClient =
         builder
             .baseUrl("http://supplier-service:8081")
-            .requestFactory(SimpleClientHttpRequestFactory().apply {
-                setConnectTimeout(Duration.ofSeconds(2))
-                setReadTimeout(Duration.ofSeconds(2))
-            })
+            .requestInterceptor { request, body, execution ->
+                MDC.get("requestId")?.let { request.headers.add("X-Request-ID", it) }
+                execution.execute(request, body)
+            }
             .build()
 }
