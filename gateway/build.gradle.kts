@@ -23,6 +23,7 @@ extra["springCloudVersion"] = "2026.0.1"
 dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	implementation("org.jetbrains.kotlin:kotlin-reflect")
+	implementation("org.springframework.boot:spring-boot-starter-webclient")
 	implementation("org.springframework.cloud:spring-cloud-starter-gateway-server-webflux")
 	testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
 	testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
